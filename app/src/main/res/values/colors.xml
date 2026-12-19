@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Distinctive Warm Paper & Terracotta-Slate Palette (Light) -->
+    <!-- Light theme colors -->
     <color name="surface_canvas">#F6F4EF</color>
     <color name="surface_card">#FFFFFF</color>
     <color name="surface_header">#F6F4EF</color>

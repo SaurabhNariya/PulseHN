@@ -8,7 +8,7 @@
     android:background="@color/surface_canvas"
     android:orientation="vertical">
 
-    <!-- Editorial Header -->
+    <!-- Top header -->
     <LinearLayout
         android:id="@+id/headerContainer"
         android:layout_width="match_parent"

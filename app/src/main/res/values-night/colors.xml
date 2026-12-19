@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Distinctive Warm Paper & Terracotta-Slate Palette (Dark) -->
+    <!-- Dark theme colors -->
     <color name="surface_canvas">#101419</color>
     <color name="surface_card">#181E26</color>
     <color name="surface_header">#101419</color>

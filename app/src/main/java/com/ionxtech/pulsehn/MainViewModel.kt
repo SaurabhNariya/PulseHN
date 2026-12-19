@@ -10,10 +10,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
-/**
- * Holds UI state across configuration changes (such as screen rotation)
- * so the feed does not unnecessarily re-fetch when the activity is recreated.
- */
+// Keeps the screen state in a ViewModel so rotating the phone doesn't trigger another API call.
 class MainViewModel : ViewModel() {
 
     sealed interface UiState {
@@ -33,7 +30,7 @@ class MainViewModel : ViewModel() {
     }
 
     fun loadStories() {
-        // Cancel any in-flight request before starting a fresh refresh/retry.
+        // Cancel previous request if user taps refresh/retry quickly.
         fetchJob?.cancel()
         _uiState.value = UiState.Loading
 

@@ -1,8 +1,6 @@
 package com.ionxtech.pulsehn
 
-/**
- * Represents one front-page story returned by the Hacker News Algolia API.
- */
+// Single story item from the Hacker News Algolia front-page response.
 data class Story(
     val id: String,
     val rank: Int,
@@ -14,6 +12,7 @@ data class Story(
     val commentCount: Int,
     val createdAtSeconds: Long
 ) {
+    // Converts Unix timestamp (seconds) into a short label like "15m ago" or "2h ago".
     fun formatTimeAgo(nowSeconds: Long = System.currentTimeMillis() / 1000L): String {
         val elapsed = (nowSeconds - createdAtSeconds).coerceAtLeast(0L)
         return when {

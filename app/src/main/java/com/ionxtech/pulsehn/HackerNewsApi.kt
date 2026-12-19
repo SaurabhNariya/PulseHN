@@ -10,10 +10,8 @@ import java.net.SocketTimeoutException
 import java.net.URL
 import java.net.UnknownHostException
 
-/**
- * Lightweight HTTP client using Android's built-in HttpURLConnection and org.json
- * to fetch Hacker News front-page stories without extra networking libraries.
- */
+// Uses Android's built-in HttpURLConnection and org.json so we don't need
+// Retrofit/OkHttp/Gson for a single GET request.
 object HackerNewsApi {
 
     private const val FRONT_PAGE_URL =
@@ -33,19 +31,18 @@ object HackerNewsApi {
             val statusCode = connection.responseCode
             if (statusCode !in 200..299) {
                 return@withContext Result.failure(
-                    IOException("Server returned an unexpected response ($statusCode). Please try again.")
+                    IOException("Server returned status $statusCode. Please try again.")
                 )
             }
 
             val body = connection.inputStream.bufferedReader().use { it.readText() }
-            val stories = parseStories(body)
-            Result.success(stories)
+            Result.success(parseStories(body))
         } catch (e: UnknownHostException) {
-            Result.failure(IOException("Check your internet connection and try again."))
+            Result.failure(IOException("No internet connection. Check your network and try again."))
         } catch (e: SocketTimeoutException) {
-            Result.failure(IOException("The request timed out. Please try again."))
+            Result.failure(IOException("Request timed out. Please try again."))
         } catch (e: Exception) {
-            Result.failure(IOException("Something went wrong while loading stories. Please try again."))
+            Result.failure(IOException("Couldn't load stories right now. Please try again."))
         } finally {
             connection?.disconnect()
         }
@@ -61,7 +58,7 @@ object HackerNewsApi {
             val title = item.optString("title").trim()
             if (id.isEmpty() || title.isEmpty()) continue
 
-            // Ask HN and Show HN posts often omit `url`, so fall back to the HN discussion page.
+            // Text posts like Ask HN don't have an external url, so link to the HN thread instead.
             val rawUrl = item.optString("url").takeUnless { it.isBlank() || it == "null" }
             val storyUrl = rawUrl ?: "https://news.ycombinator.com/item?id=$id"
 

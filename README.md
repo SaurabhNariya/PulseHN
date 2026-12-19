@@ -1,75 +1,61 @@
 # PulseHN
 
-A clean, modern Android reader that fetches live stories from the **Hacker News front page** via the public [Algolia HN Search API](https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=25) and displays them in a fast, scannable vertical feed.
+A simple Android app that pulls the current Hacker News front page from the public [Algolia HN API](https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=25) and shows the stories in a clean, scrollable list.
 
-Built for the **ionXtech Android Developer Internship Task**.
+Made by Saurabh Nariya for the ionXtech Android Developer internship task.
 
----
+## About the App & One UI Decision
 
-## Short App Description & UI Decision
+I wanted something easy to read without looking like a plain default template, so I went with a warm off-white background (`#F6F4EF`), dark slate text (`#151B23`), terracotta accents (`#D9532F`), and soft teal domain tags (`#1E6B64`). There is also a dark mode version of the same palette.
 
-**PulseHN** brings the Hacker News front page into a calm, editorial reading experience built with a distinctive **Warm Paper & Terracotta-Slate** color palette (`#F6F4EF` canvas, `#151B23` ink, `#D9532F` terracotta accent, `#1E6B64` botanical teal domain tags) and matching dark mode support.
+**One UI decision:**
+I put the rank number, domain tag, and time-ago label in one consistent top row on every card, above the headline and the points/comments/author row. The top 3 stories get a solid terracotta rank badge while the rest use a lighter tint. That way you can scan rank, source, and how recent a post is right away without thumbnails or extra clutter.
 
-**One UI decision I want to highlight:**  
-I intentionally anchored every card with a **fixed top metadata row** (monospace rank badge, teal source domain pill, and right-aligned relative timestamp) followed by the headline and a bottom engagement row (points pill, comments count, and author). Using solid terracotta strictly for the **top 3 ranks** (`01`–`03`) and soft blush for the rest lets users visually scan popularity, freshness, and source before reading a single full sentence — while keeping each card free of heavy drop shadows, clutter, or fragile thumbnails.
+## What It Does
 
----
+- Loads the top 25 front-page stories from Hacker News (no API key needed)
+- Shows a loading spinner while fetching data
+- Shows a readable error message and a **Try again** button if the request fails (or if the list comes back empty)
+- Includes a refresh button in the header so you can reload anytime
+- Opens any story in your browser when tapped; posts without an external link (like *Ask HN* / *Show HN*) open their Hacker News thread instead
+- Keeps the loaded list when you rotate the screen using `ViewModel` + `LiveData`
+- Supports both light mode and dark mode with edge-to-edge layout
 
-## Key Features
+## Project Files
 
-- **Live Public API Feed**: Fetches the top 25 front-page stories from `https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=25` with zero API keys required.
-- **Clear Loading State**: Displays an indeterminate Material 3 progress indicator with concise status text while fetching.
-- **Error Handling & One-Tap Retry**: Maps network errors (offline, timeout, unexpected HTTP status) to readable messages with a prominent **Try again** button. An empty response is handled gracefully too.
-- **Manual Refresh**: A header refresh icon button lets users reload the feed anytime (and makes testing the retry flow easy with Airplane Mode).
-- **Safe Discussion Fallback**: Posts without an external URL (such as *Ask HN* / *Show HN*) fall back cleanly to their Hacker News discussion page and show contextual source badges (`Ask HN` / `Show HN`).
-- **Configuration Change Safe**: `MainViewModel` preserves the loaded `UiState` across screen rotations without re-fetching unnecessarily.
-- **Edge-to-Edge & Dark Mode**: Uses `WindowCompat` insets and Material 3 `DayNight` palettes for both light and dark themes.
-- **Minimal Dependencies**: Uses Android's built-in `HttpURLConnection` and `org.json.JSONObject` instead of Retrofit, OkHttp, Gson, or DI frameworks.
+I kept the code small and avoided extra libraries like Retrofit, Gson, or Hilt. All app logic lives in 5 Kotlin files under `app/src/main/java/com/ionxtech/pulsehn/`:
 
----
-
-## Code Walkthrough
-
-The app is intentionally organized into **5 small, single-purpose Kotlin files** under `app/src/main/java/com/ionxtech/pulsehn/`:
-
-| File | Responsibility | Why it is written this way |
-|---|---|---|
-| `Story.kt` | Immutable data class + `formatTimeAgo()` helper | Keeps model fields and relative time formatting in one cohesive place. |
-| `HackerNewsApi.kt` | Fetches JSON over `HttpURLConnection` on `Dispatchers.IO`, parses `hits` with `org.json`, returns `Result<List<Story>>` | Avoids unnecessary third-party networking/JSON libraries, sets explicit 10s timeouts, handles HTTP errors and missing `url` fields cleanly. |
-| `MainViewModel.kt` | Exposes `LiveData<UiState>` (`Loading`, `Success`, `Error`) and manages a cancellable coroutine `Job` | Survives screen rotation, prevents overlapping requests on rapid taps, and cancels work cleanly in `onCleared()`. |
-| `StoryAdapter.kt` | `ListAdapter<Story, StoryViewHolder>` with `DiffUtil` and ViewBinding | Updates only changed items efficiently, uses distinct rank pill styling for top 3 stories, and sets accessibility content descriptions. |
-| `MainActivity.kt` | Renders the active `UiState`, wires refresh/retry buttons, opens stories in the browser, and applies edge-to-edge insets | Thin UI layer focused solely on displaying state and forwarding user actions. |
-
----
+- **Story.kt** - Data class for a story plus a small helper to format timestamps like `15m ago` or `2h ago`.
+- **HackerNewsApi.kt** - Makes the GET request using built-in `HttpURLConnection` on `Dispatchers.IO` and parses JSON with `org.json`. Handles timeouts, HTTP errors, offline state, and missing URLs.
+- **MainViewModel.kt** - Holds `UiState` (`Loading`, `Success`, `Error`) in `LiveData`, cancels overlapping requests on quick refreshes, and cleans up in `onCleared()`.
+- **StoryAdapter.kt** - `ListAdapter` using `DiffUtil` and ViewBinding to render each card, highlight the top 3 ranks, and add content descriptions for screen readers.
+- **MainActivity.kt** - Observes the ViewModel state, toggles loading/list/error views, handles refresh/retry clicks, opens links safely, and applies system bar insets.
 
 ## How to Test the Retry Flow
 
-1. Launch **PulseHN** with internet enabled → observe the loading indicator, then the scrollable list of 25 live stories.
-2. Tap any story card → opens the article (or HN thread for *Ask HN* / *Show HN*) in your default browser.
-3. Turn on **Airplane Mode** (or disable Wi-Fi/mobile data) and tap the **Refresh** icon in the top-right header → observe the offline error state with the **Try again** button.
-4. Re-enable internet and tap **Try again** → observe the loading state followed by the freshly loaded feed.
+1. Open the app with internet on to see the loading state followed by the 25 stories.
+2. Turn on Airplane Mode (or turn off Wi-Fi/data) and tap the refresh icon at the top right.
+3. You should see the offline error message and the **Try again** button.
+4. Turn internet back on and tap **Try again** to load the list again.
 
----
+## Built With
 
-## Tech Stack
+- Kotlin 1.9.0
+- XML layouts + ViewBinding + Material Components (`1.12.0`)
+- `RecyclerView` (`ListAdapter` + `DiffUtil`)
+- `ViewModel`, `LiveData`, and Kotlin Coroutines
+- Android built-in `HttpURLConnection` and `org.json`
+- Min SDK 24 (Android 7.0), Target SDK 34 (Android 14)
 
-- **Language:** Kotlin 1.9.0
-- **UI:** XML + ViewBinding + Material Components (`1.12.0`) + `RecyclerView` (`ListAdapter` / `DiffUtil`)
-- **State & Concurrency:** `ViewModel`, `LiveData`, Kotlin Coroutines (`Dispatchers.IO` / `Main`)
-- **Networking & Parsing:** Built-in `HttpURLConnection` + `org.json.JSONObject`
-- **Min / Target SDK:** API 24 (Android 7.0) / API 34 (Android 14)
+## Build Locally
 
----
-
-## Build & Run
-
-Open the project in Android Studio and press **Run**, or build from the terminal:
+Open the folder in Android Studio and hit Run, or run:
 
 ```bash
 ./gradlew assembleDebug
 ```
 
-The debug APK is generated at:
+The debug APK is saved at:
 
 ```text
 app/build/outputs/apk/debug/app-debug.apk

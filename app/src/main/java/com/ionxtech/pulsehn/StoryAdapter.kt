@@ -34,7 +34,7 @@ class StoryAdapter(
         fun bind(story: Story) {
             val context = binding.root.context
 
-            // Highlight top 3 stories with a solid accent rank pill for instant visual anchoring.
+            // Give the top 3 posts a solid accent badge so they stand out while scrolling.
             val isTopThree = story.rank <= 3
             binding.rankBadge.text = String.format(Locale.US, "%02d", story.rank)
             binding.rankBadge.setBackgroundResource(
@@ -50,18 +50,22 @@ class StoryAdapter(
             binding.domainBadge.text = story.domain
             binding.timeText.text = story.formatTimeAgo()
             binding.titleText.text = story.title
+
             binding.pointsText.text = story.points.toString()
             binding.pointsText.contentDescription =
                 context.getString(R.string.points_content_description, story.points)
+
             binding.commentsText.text = story.commentCount.toString()
             binding.commentsText.contentDescription =
                 context.getString(R.string.comments_content_description, story.commentCount)
+
             binding.authorText.text = context.getString(R.string.author_format, story.author)
 
             binding.root.setOnClickListener { onStoryClick(story) }
         }
     }
 
+    // Helps RecyclerView animate/update only rows that actually changed on refresh.
     private object StoryDiffCallback : DiffUtil.ItemCallback<Story>() {
         override fun areItemsTheSame(oldItem: Story, newItem: Story): Boolean =
             oldItem.id == newItem.id
