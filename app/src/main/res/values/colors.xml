@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Distinctive Warm Paper & Terracotta-Slate Palette (Light) -->
+    <color name="surface_canvas">#F6F4EF</color>
+    <color name="surface_card">#FFFFFF</color>
+    <color name="surface_header">#F6F4EF</color>
+
+    <color name="ink_primary">#151B23</color>
+    <color name="ink_secondary">#525C68</color>
+    <color name="ink_muted">#7A828D</color>
+
+    <color name="accent_primary">#D9532F</color>
+    <color name="accent_on_primary">#FFFFFF</color>
+    <color name="accent_soft">#FBEBE6</color>
+    <color name="accent_soft_text">#B63E1E</color>
+
+    <color name="teal_soft">#E6F2F0</color>
+    <color name="teal_text">#1E6B64</color>
+
+    <color name="border_subtle">#E4DFD4</color>
+    <color name="ripple_subtle">#14151B23</color>
+
+    <color name="error_ink">#B42318</color>
+    <color name="error_soft">#FEECEB</color>
+
+    <color name="launcher_background">#D9532F</color>
+</resources>

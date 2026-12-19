@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PulseHN</string>
+    <string name="header_subtitle">Front page · Tech &amp; ideas</string>
+    <string name="refresh_content_description">Refresh stories</string>
+    <string name="loading_title">Fetching front page stories…</string>
+    <string name="loading_subtitle">Reading live feed from Hacker News</string>
+    <string name="error_title">Couldn\'t load stories</string>
+    <string name="empty_title">No stories found</string>
+    <string name="empty_message">The feed returned an empty list. Try refreshing in a moment.</string>
+    <string name="retry_button">Try again</string>
+    <string name="open_link_error">No browser app found to open this story.</string>
+    <string name="story_count_format">%1$d live</string>
+    <string name="author_format">by %1$s</string>
+    <string name="points_content_description">%1$d points</string>
+    <string name="comments_content_description">%1$d comments</string>
+</resources>
